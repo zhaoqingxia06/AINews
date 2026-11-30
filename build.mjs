@@ -15,6 +15,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url)); // repo root
 const DIGEST_DIR = join(scriptDir, 'digests');
 const OUT = join(scriptDir, 'index.html');
 const EXPORT_DIR = join(scriptDir, 'export');
+const DAILY_ART_DIR = join(scriptDir, 'assets', 'xiaoqing-daily');
 
 // ---------- markdown-lite renderer (headings / bold / italic / links / hr) ----------
 
@@ -525,6 +526,38 @@ async function main() {
     .map(([key, langs]) => ({ key, ...langs }))
     .sort((a, b) => b.key.localeCompare(a.key)); // newest first
 
+  // Include only dated illustrations that have a matching digest. New image
+  // files can be added without changing the page renderer; the archive will
+  // extend horizontally and the latest items remain in view.
+  const artFiles = await readdir(DAILY_ART_DIR).catch(() => []);
+  const entryByDate = new Map(entries.map((entry) => [entry.key, entry]));
+  const dailyArt = artFiles
+    .map((file) => {
+      const match = file.match(/^(\d{4}-\d{2}-\d{2})\.png$/);
+      if (!match) return null;
+      const entry = entryByDate.get(match[1]);
+      if (!entry?.zh && !entry?.en) return null;
+      const zh = parseKeywords(entry.zh?.md || '');
+      const en = parseKeywords(entry.en?.md || '');
+      return {
+        key: match[1],
+        file,
+        zhHeadline: zh.headline || match[1].slice(5).replace('-', '.'),
+        enHeadline: en.headline || zh.headline || match[1].slice(5).replace('-', '.'),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.key.localeCompare(b.key));
+  const dailyArtHtml = dailyArt.map((item) => {
+    const date = item.key.slice(5).replace('-', '.');
+    const label = date + ' ' + item.zhHeadline;
+    return '<a class="daily-card" role="listitem" href="#d-' + item.key + '" aria-label="' + escapeHtml(label) + '">' +
+      '<span class="daily-date">' + date + '</span>' +
+      '<img src="assets/xiaoqing-daily/' + item.file + '" alt="" draggable="false" loading="lazy">' +
+      '<span class="daily-headline"><span class="lang-zh">' + escapeHtml(item.zhHeadline) +
+      '</span><span class="lang-en">' + escapeHtml(item.enHeadline) + '</span></span></a>';
+  }).join('');
+
   const dates = new Map(entries.map((e) => [e.key, e.zh?.bytes || e.en?.bytes || 0]));
   // NOTE: "today" must be computed in local time — UTC would mislabel the cell
   // for anything east of Greenwich before 08:00 local.
@@ -626,38 +659,71 @@ async function main() {
   .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 36px 90px; }
   @media (max-width: 640px) { .wrap { padding: 14px 18px 72px; } }
 
-  /* ---------- masthead: folio line, serif nameplate, double rule ---------- */
+  /* ---------- masthead ---------- */
   .mast-folio {
     display: flex; justify-content: space-between; gap: 12px;
-    border-top: 2px solid var(--ink);
-    padding: 9px 2px 10px;
+    border-bottom: 1px solid var(--ink);
+    padding: 6px 2px 8px;
     font-size: 12.5px; color: var(--gray);
     letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
   }
   .mast-title {
-    margin: 34px 0 0; text-align: center;
+    margin: 0; padding: 0 2px 6px; text-align: left;
+    border-bottom: 1px solid var(--ink);
     font-family: var(--serif); font-weight: 900;
-    font-size: clamp(42px, 6vw, 58px); line-height: 1.05; letter-spacing: 0.01em;
+    font-size: 21px; line-height: 1.2; letter-spacing: 0.01em;
     color: var(--ink);
   }
   .mast-title .dot { color: var(--red); }
-  .mast-sub {
-    margin: 14px 0 0; text-align: center;
-    font-size: 13px; color: var(--gray); letter-spacing: 0.02em;
+  .mast-folio .lang-zh, .mast-folio .lang-en { white-space: nowrap; }
+
+  /* ---------- daily illustration archive ---------- */
+  .daily-archive { margin: 12px 0 16px; overflow: hidden; }
+  .daily-track {
+    display: grid; grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 4);
+    gap: 16px; overflow-x: auto; overflow-y: hidden;
+    padding: 0 1px 2px; scrollbar-width: none;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x;
+    cursor: grab; user-select: none; -webkit-user-select: none;
   }
-  .mast-rule { margin-top: 24px; border-top: 3px solid var(--ink); }
-  .mast-rule::after { content: ""; display: block; border-top: 1px solid var(--ink); margin-top: 3px; }
+  .daily-track::-webkit-scrollbar { display: none; }
+  .daily-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .daily-card {
+    display: flex; min-width: 0; flex-direction: column; align-items: stretch;
+    color: inherit; text-decoration: none; scroll-snap-align: start;
+  }
+  .daily-date {
+    color: #96928b; font-size: 11px; line-height: 1.3;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  }
+  .daily-card img {
+    display: block; width: 100%; height: 126px; margin-top: 2px;
+    object-fit: cover; object-position: center 58%; mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .daily-headline {
+    display: -webkit-box; overflow: hidden; min-height: 34px; margin-top: 4px;
+    color: #403d39; font-family: var(--serif); font-size: 12.5px;
+    font-weight: 600; line-height: 1.4; text-align: center;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  }
+  .daily-card:hover .daily-headline { color: var(--red-deep); }
+  .daily-card:focus-visible { outline-offset: 3px; }
 
   /* ---------- layout ---------- */
   .layout {
     display: grid; grid-template-columns: minmax(0, 1fr) 268px;
-    gap: 34px; align-items: start; margin-top: 34px;
+    gap: 34px; align-items: start; margin-top: 16px;
   }
   .main { min-width: 0; }
   .side { position: sticky; top: 22px; }
   @media (max-width: 800px) {
     .layout { grid-template-columns: 1fr; gap: 22px; }
     .side { position: static; }
+    .daily-track { grid-auto-columns: minmax(164px, 31%); }
+    .daily-card img { height: 118px; }
   }
 
   /* ---------- calendar: quiet sheet with red heat scale ---------- */
@@ -917,6 +983,14 @@ async function main() {
     /* below this width the fixed pill would cover the folio line — flow it */
     .lang-switch { position: static; margin: 14px auto 0; width: max-content; box-shadow: none; }
   }
+  @media (max-width: 640px) {
+    .mast-title { font-size: 19px; }
+    .mast-folio { font-size: 11px; }
+    .daily-archive { margin: 10px 0 14px; }
+    .daily-track { grid-auto-columns: calc((100% - 12px) / 2); gap: 12px; }
+    .daily-card img { height: 108px; }
+    .daily-headline { font-size: 12px; }
+  }
   .sw-btn {
     border: none; background: transparent; cursor: pointer;
     font-size: 12.5px; line-height: 1.3;
@@ -948,14 +1022,14 @@ ${xhsCss}
 </div>
 <div class="wrap">
   <header class="mast">
+    <h1 class="mast-title">AI News<span class="dot">.</span></h1>
     <div class="mast-folio">
       <span><span class="lang-zh">第 ${entries.length} 期</span><span class="lang-en">Issue ${entries.length}</span></span>
       <span><span class="lang-zh">${zhDate} · 北京</span><span class="lang-en">${enDate} · Beijing</span></span>
     </div>
-    <h1 class="mast-title">AI News<span class="dot">.</span></h1>
-    <div class="mast-sub"><span class="lang-zh">追踪 AI builders 的每日电讯 — X 动态 · 播客 · 官方博客 · 每天多次更新</span><span class="lang-en">A daily wire on AI builders — X posts · podcasts · official blogs · updated several times a day</span></div>
-    <div class="mast-rule"></div>
   </header>
+
+  ${dailyArtHtml ? '<nav class="daily-archive" aria-label="每日插画 / Daily illustrations"><div class="daily-track" id="dailyTrack" role="list">' + dailyArtHtml + '</div></nav>' : ''}
 
   <div class="layout">
     <main class="main">
@@ -1012,6 +1086,44 @@ const DIGEST_DATES = ${datesJson};
 const TODAY_KEY = ${JSON.stringify(todayKey)};
 const PRODUCT_KB = ${JSON.stringify(PRODUCT_KB)};
 const LATEST_KEY = ${JSON.stringify(latestKey)};
+
+// Drag the archive directly; no visible slider is added. Touch input retains
+// native horizontal scrolling, and links still open the selected day.
+(function () {
+  var track = document.getElementById('dailyTrack');
+  if (!track) return;
+  var startX = 0, startScroll = 0, active = false, moved = false, suppressClick = false;
+  track.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+  track.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0 || track.scrollWidth <= track.clientWidth) return;
+    active = true; moved = false; startX = ev.clientX; startScroll = track.scrollLeft;
+    track.classList.add('dragging');
+    try { track.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  track.addEventListener('pointermove', function (ev) {
+    if (!active) return;
+    var dx = ev.clientX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    if (moved) { ev.preventDefault(); track.scrollLeft = startScroll - dx; }
+  });
+  function endDrag() {
+    if (!active) return;
+    active = false; track.classList.remove('dragging');
+    if (moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); }
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);
+  track.addEventListener('click', function (ev) {
+    if (!suppressClick) return;
+    ev.preventDefault(); ev.stopPropagation();
+  }, true);
+  track.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    track.scrollBy({ left: (ev.key === 'ArrowLeft' ? -1 : 1) * track.clientWidth * 0.75, behavior: 'smooth' });
+  });
+})();
 
 // month calendar grid + one-day-at-a-time view
 (function () {

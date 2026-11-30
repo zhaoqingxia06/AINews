@@ -33,38 +33,71 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 36px 90px; }
   @media (max-width: 640px) { .wrap { padding: 14px 18px 72px; } }
 
-  /* ---------- masthead: folio line, serif nameplate, double rule ---------- */
+  /* ---------- masthead ---------- */
   .mast-folio {
     display: flex; justify-content: space-between; gap: 12px;
-    border-top: 2px solid var(--ink);
-    padding: 9px 2px 10px;
+    border-bottom: 1px solid var(--ink);
+    padding: 6px 2px 8px;
     font-size: 12.5px; color: var(--gray);
     letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
   }
   .mast-title {
-    margin: 34px 0 0; text-align: center;
+    margin: 0; padding: 0 2px 6px; text-align: left;
+    border-bottom: 1px solid var(--ink);
     font-family: var(--serif); font-weight: 900;
-    font-size: clamp(42px, 6vw, 58px); line-height: 1.05; letter-spacing: 0.01em;
+    font-size: 21px; line-height: 1.2; letter-spacing: 0.01em;
     color: var(--ink);
   }
   .mast-title .dot { color: var(--red); }
-  .mast-sub {
-    margin: 14px 0 0; text-align: center;
-    font-size: 13px; color: var(--gray); letter-spacing: 0.02em;
+  .mast-folio .lang-zh, .mast-folio .lang-en { white-space: nowrap; }
+
+  /* ---------- daily illustration archive ---------- */
+  .daily-archive { margin: 12px 0 16px; overflow: hidden; }
+  .daily-track {
+    display: grid; grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 4);
+    gap: 16px; overflow-x: auto; overflow-y: hidden;
+    padding: 0 1px 2px; scrollbar-width: none;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x;
+    cursor: grab; user-select: none; -webkit-user-select: none;
   }
-  .mast-rule { margin-top: 24px; border-top: 3px solid var(--ink); }
-  .mast-rule::after { content: ""; display: block; border-top: 1px solid var(--ink); margin-top: 3px; }
+  .daily-track::-webkit-scrollbar { display: none; }
+  .daily-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .daily-card {
+    display: flex; min-width: 0; flex-direction: column; align-items: stretch;
+    color: inherit; text-decoration: none; scroll-snap-align: start;
+  }
+  .daily-date {
+    color: #96928b; font-size: 11px; line-height: 1.3;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  }
+  .daily-card img {
+    display: block; width: 100%; height: 126px; margin-top: 2px;
+    object-fit: cover; object-position: center 58%; mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .daily-headline {
+    display: -webkit-box; overflow: hidden; min-height: 34px; margin-top: 4px;
+    color: #403d39; font-family: var(--serif); font-size: 12.5px;
+    font-weight: 600; line-height: 1.4; text-align: center;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  }
+  .daily-card:hover .daily-headline { color: var(--red-deep); }
+  .daily-card:focus-visible { outline-offset: 3px; }
 
   /* ---------- layout ---------- */
   .layout {
     display: grid; grid-template-columns: minmax(0, 1fr) 268px;
-    gap: 34px; align-items: start; margin-top: 34px;
+    gap: 34px; align-items: start; margin-top: 16px;
   }
   .main { min-width: 0; }
   .side { position: sticky; top: 22px; }
   @media (max-width: 800px) {
     .layout { grid-template-columns: 1fr; gap: 22px; }
     .side { position: static; }
+    .daily-track { grid-auto-columns: minmax(164px, 31%); }
+    .daily-card img { height: 118px; }
   }
 
   /* ---------- calendar: quiet sheet with red heat scale ---------- */
@@ -324,6 +357,14 @@
     /* below this width the fixed pill would cover the folio line — flow it */
     .lang-switch { position: static; margin: 14px auto 0; width: max-content; box-shadow: none; }
   }
+  @media (max-width: 640px) {
+    .mast-title { font-size: 19px; }
+    .mast-folio { font-size: 11px; }
+    .daily-archive { margin: 10px 0 14px; }
+    .daily-track { grid-auto-columns: calc((100% - 12px) / 2); gap: 12px; }
+    .daily-card img { height: 108px; }
+    .daily-headline { font-size: 12px; }
+  }
   .sw-btn {
     border: none; background: transparent; cursor: pointer;
     font-size: 12.5px; line-height: 1.3;
@@ -486,14 +527,14 @@ body.xhs-lock { overflow: hidden; }
 </div>
 <div class="wrap">
   <header class="mast">
+    <h1 class="mast-title">AI News<span class="dot">.</span></h1>
     <div class="mast-folio">
       <span><span class="lang-zh">第 76 期</span><span class="lang-en">Issue 76</span></span>
-      <span><span class="lang-zh">2026 年 11 月 30 日 · 北京</span><span class="lang-en">November 30, 2026 · Beijing</span></span>
+      <span><span class="lang-zh">2026 年 12 月 1 日 · 北京</span><span class="lang-en">December 1, 2026 · Beijing</span></span>
     </div>
-    <h1 class="mast-title">AI News<span class="dot">.</span></h1>
-    <div class="mast-sub"><span class="lang-zh">追踪 AI builders 的每日电讯 — X 动态 · 播客 · 官方博客 · 每天多次更新</span><span class="lang-en">A daily wire on AI builders — X posts · podcasts · official blogs · updated several times a day</span></div>
-    <div class="mast-rule"></div>
   </header>
+
+  <nav class="daily-archive" aria-label="每日插画 / Daily illustrations"><div class="daily-track" id="dailyTrack" role="list"><a class="daily-card" role="listitem" href="#d-2026-11-26" aria-label="11.26 工厂之后，软件迎来文艺复兴"><span class="daily-date">11.26</span><img src="assets/xiaoqing-daily/2026-11-26.png" alt="" draggable="false" loading="lazy"><span class="daily-headline"><span class="lang-zh">工厂之后，软件迎来文艺复兴</span><span class="lang-en">The Software Renaissance Arrives</span></span></a><a class="daily-card" role="listitem" href="#d-2026-11-27" aria-label="11.27 感恩节后，硅谷吵翻了"><span class="daily-date">11.27</span><img src="assets/xiaoqing-daily/2026-11-27.png" alt="" draggable="false" loading="lazy"><span class="daily-headline"><span class="lang-zh">感恩节后，硅谷吵翻了</span><span class="lang-en">Agentic Payments and the ARR Mirage</span></span></a><a class="daily-card" role="listitem" href="#d-2026-11-28" aria-label="11.28 数据成了新石油，谁在踩刹车"><span class="daily-date">11.28</span><img src="assets/xiaoqing-daily/2026-11-28.png" alt="" draggable="false" loading="lazy"><span class="daily-headline"><span class="lang-zh">数据成了新石油，谁在踩刹车</span><span class="lang-en">The Human Data Gold Rush Behind the Models</span></span></a><a class="daily-card" role="listitem" href="#d-2026-11-29" aria-label="11.29 模型越强，信任越贵"><span class="daily-date">11.29</span><img src="assets/xiaoqing-daily/2026-11-29.png" alt="" draggable="false" loading="lazy"><span class="daily-headline"><span class="lang-zh">模型越强，信任越贵</span><span class="lang-en">The Intelligence Explosion Meets the Trust Gap</span></span></a></div></nav>
 
   <div class="layout">
     <main class="main">
@@ -7583,9 +7624,47 @@ body.xhs-lock { overflow: hidden; }
 </div>
 <script>
 const DIGEST_DATES = {"2026-11-30":4707,"2026-11-29":4701,"2026-11-28":5789,"2026-11-27":5382,"2026-11-26":9050,"2026-11-25":6903,"2026-11-24":10338,"2026-11-23":5594,"2026-11-22":6364,"2026-11-21":4357,"2026-11-20":8832,"2026-11-19":9353,"2026-11-18":7226,"2026-11-17":7669,"2026-11-16":5274,"2026-11-15":5320,"2026-11-14":5598,"2026-11-13":6656,"2026-11-12":8345,"2026-11-11":10316,"2026-11-10":11302,"2026-11-09":6714,"2026-11-08":4838,"2026-11-07":5605,"2026-11-06":5888,"2026-11-05":8033,"2026-11-04":6239,"2026-11-03":9495,"2026-11-02":5287,"2026-11-01":5762,"2026-10-31":5436,"2026-10-30":6178,"2026-10-29":7778,"2026-10-28":6076,"2026-10-27":6388,"2026-10-26":3905,"2026-10-25":4291,"2026-10-24":6135,"2026-10-23":11587,"2026-10-22":8585,"2026-10-21":7624,"2026-10-20":6850,"2026-10-19":4565,"2026-10-18":5000,"2026-10-17":5496,"2026-10-16":4683,"2026-10-15":7596,"2026-10-14":5444,"2026-10-13":8916,"2026-10-12":7176,"2026-10-11":5895,"2026-10-10":8141,"2026-10-09":6795,"2026-10-08":11638,"2026-10-07":7716,"2026-10-06":5458,"2026-10-05":13765,"2026-10-04":6841,"2026-10-03":9852,"2026-10-02":9541,"2026-10-01":9280,"2026-09-30":7523,"2026-09-29":4850,"2026-09-28":11984,"2026-09-27":5627,"2026-09-26":5390,"2026-09-25":6899,"2026-09-24":5850,"2026-09-23":5388,"2026-09-22":5740,"2026-09-21":6295,"2026-09-20":5300,"2026-09-19":6851,"2026-09-18":6595,"2026-09-17":6430,"2026-09-16":6155};
-const TODAY_KEY = "2026-11-30";
+const TODAY_KEY = "2026-12-01";
 const PRODUCT_KB = {"muse":{"name":"Muse","desc":"Meta 推出的个人 AI Agent 应用，可跨 App 替用户执行任务，被视为 ChatGPT 之外最有力的入口级 agent 竞争者。"},"chatgpt":{"name":"ChatGPT","desc":"OpenAI 的对话式 AI 助手，全球用户量最大的 AI 产品，正从聊天扩展到代理执行、个人金融助手等场景。"},"siri":{"name":"Siri","desc":"Apple 的语音助手，正被重构为大模型驱动的个人 agent，但迭代速度常被认为太慢。"},"x402":{"name":"X402","desc":"Coinbase 孵化、后捐给 Linux 基金会的 agent 支付协议：让 AI agent 用 stablecoin 按请求在线付费。"},"toshi":{"name":"Toshi","desc":"Coinbase 内部的 agent harness，把团队的事故记录、规范等「大脑」喂给 agent，实现代码改动的递归自我改进。"},"capy":{"name":"Capy","desc":"capydotai 推出的 agentic 编程工具，擅长多步工作流追踪与大型 PR 自动化，被 Garry Tan 称为快过 Codex/Claude Code 的秘密武器。"},"astra":{"name":"Astra","desc":"一款可完成可验证端到端任务的 agent，投资人 Nikunj Kothari 评价：给它足够难的任务，它直接起飞。"},"codex":{"name":"Codex","desc":"OpenAI 的 AI 编程 agent 与云服务，可自主完成编码任务，其团队已宣告「代码冻结」时代结束。"},"grok":{"name":"Grok","desc":"xAI 的大模型，Vercel CEO 实测其逆向工程能力后评价：解得非常漂亮，而且快得惊人。"},"openclaw":{"name":"OpenClaw","desc":"Peter Steinberger 参与的开源个人 agent 项目（代号 claw），Meta 的自研 agent 曾被传「使用 OpenClaw」，实为受其启发。"},"instinct":{"name":"Instinct","desc":"零配置、面向普通用户的手机 agent 应用，被视作「人人都能用的 agent」的范例。"},"vercel":{"name":"Vercel","desc":"Guillermo Rauch 创办的前端云平台，AI Gateway 让各家模型通过 HTTP 直接调用。"},"replit":{"name":"Replit","desc":"Amjad Masad 领导的在线开发平台，主打人人可造软件，AI agent 深度融入产品。"},"box":{"name":"Box","desc":"Aaron Levie 领导的企业内容管理平台，agent 可对其数千万份企业文件随问随答。"},"blacksmith":{"name":"Blacksmith","desc":"高性能 CI 服务商，OpenClaw 项目的赞助商。"},"typesafe":{"name":"TypeSafe AI","desc":"ChatGPT 联合创造者 Diogo Almeida 创办的 AI 初创公司，主打「机器原生 AI」与 System One 模型 Jev，已获 4000 万美元种子轮。"},"jev":{"name":"Jev","desc":"TypeSafe AI 发布的首个 System One 模型。"},"diogo almeida":{"name":"Diogo Almeida","desc":"TypeSafe AI 联合创始人兼 CEO，OpenAI 时期参与创造 ChatGPT、RLHF 与 InstructGPT。"},"claude in chrome":{"name":"Claude in Chrome","desc":"Anthropic 的浏览器扩展，让 Claude 直接在 Chrome 内替用户操作网页，已正式发布。"},"openai":{"name":"OpenAI","desc":"ChatGPT 与 Codex 的缔造者，AGI 研发的头部公司。"},"meta":{"name":"Meta","desc":"Facebook 与 Instagram 的母公司，自研个人 agent Muse。"},"apple":{"name":"Apple","desc":"Siri 的缔造者，个人 agent 入口之争的重要玩家。"}};
 const LATEST_KEY = "2026-11-30";
+
+// Drag the archive directly; no visible slider is added. Touch input retains
+// native horizontal scrolling, and links still open the selected day.
+(function () {
+  var track = document.getElementById('dailyTrack');
+  if (!track) return;
+  var startX = 0, startScroll = 0, active = false, moved = false, suppressClick = false;
+  track.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+  track.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0 || track.scrollWidth <= track.clientWidth) return;
+    active = true; moved = false; startX = ev.clientX; startScroll = track.scrollLeft;
+    track.classList.add('dragging');
+    try { track.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  track.addEventListener('pointermove', function (ev) {
+    if (!active) return;
+    var dx = ev.clientX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    if (moved) { ev.preventDefault(); track.scrollLeft = startScroll - dx; }
+  });
+  function endDrag() {
+    if (!active) return;
+    active = false; track.classList.remove('dragging');
+    if (moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); }
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);
+  track.addEventListener('click', function (ev) {
+    if (!suppressClick) return;
+    ev.preventDefault(); ev.stopPropagation();
+  }, true);
+  track.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    track.scrollBy({ left: (ev.key === 'ArrowLeft' ? -1 : 1) * track.clientWidth * 0.75, behavior: 'smooth' });
+  });
+})();
 
 // month calendar grid + one-day-at-a-time view
 (function () {
