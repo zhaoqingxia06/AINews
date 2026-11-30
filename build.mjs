@@ -678,7 +678,10 @@ async function main() {
   .mast-folio .lang-zh, .mast-folio .lang-en { white-space: nowrap; }
 
   /* ---------- daily illustration archive ---------- */
-  .daily-archive { margin: 12px 0 16px; overflow: hidden; }
+  .daily-archive {
+    margin: 12px 0 16px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line); overflow: hidden;
+  }
   .daily-track {
     display: grid; grid-auto-flow: column;
     grid-auto-columns: calc((100% - 48px) / 4);
